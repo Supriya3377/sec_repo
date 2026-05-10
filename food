@@ -1,0 +1,143 @@
+import tkinter as tk
+from tkinter import messagebox
+
+# ----------------------------
+# Main Window
+# ----------------------------
+root = tk.Tk()
+root.title("Food Delivery App")
+root.geometry("500x500")
+root.config(bg="#f5f5f5")
+
+# ----------------------------
+# Food Menu
+# ----------------------------
+foods = {
+    "Pizza - ₹200": 200,
+    "Burger - ₹120": 120,
+    "Pasta - ₹180": 180,
+    "Sandwich - ₹100": 100,
+    "Cold Drink - ₹50": 50
+}
+
+selected_items = []
+
+# ----------------------------
+# Title
+# ----------------------------
+title = tk.Label(
+    root,
+    text="🍔 Food Delivery App",
+    font=("Arial", 22, "bold"),
+    bg="#f5f5f5",
+    fg="#333"
+)
+title.pack(pady=20)
+
+# ----------------------------
+# Menu Frame
+# ----------------------------
+menu_frame = tk.Frame(root, bg="white", bd=2, relief=tk.RIDGE)
+menu_frame.pack(pady=10, padx=20, fill="both")
+
+tk.Label(
+    menu_frame,
+    text="Select Food Items",
+    font=("Arial", 16, "bold"),
+    bg="white"
+).pack(pady=10)
+
+# ----------------------------
+# Checkboxes
+# ----------------------------
+check_vars = {}
+
+for item in foods:
+    var = tk.IntVar()
+    chk = tk.Checkbutton(
+        menu_frame,
+        text=item,
+        variable=var,
+        font=("Arial", 13),
+        bg="white"
+    )
+    chk.pack(anchor="w", padx=20, pady=5)
+    check_vars[item] = var
+
+# ----------------------------
+# Total Label
+# ----------------------------
+total_label = tk.Label(
+    root,
+    text="Total Amount: ₹0",
+    font=("Arial", 16, "bold"),
+    bg="#f5f5f5",
+    fg="green"
+)
+total_label.pack(pady=20)
+
+# ----------------------------
+# Calculate Total
+# ----------------------------
+def calculate_total():
+    total = 0
+    selected_items.clear()
+
+    for item, price in foods.items():
+        if check_vars[item].get() == 1:
+            total += price
+            selected_items.append(item)
+
+    total_label.config(text=f"Total Amount: ₹{total}")
+
+# ----------------------------
+# Place Order
+# ----------------------------
+def place_order():
+    calculate_total()
+
+    if not selected_items:
+        messagebox.showwarning("No Item", "Please select food items.")
+        return
+
+    items = "\n".join(selected_items)
+
+    messagebox.showinfo(
+        "Order Placed",
+        f"Your order has been placed!\n\nItems:\n{items}"
+    )
+
+# ----------------------------
+# Buttons
+# ----------------------------
+btn_frame = tk.Frame(root, bg="#f5f5f5")
+btn_frame.pack(pady=20)
+
+total_btn = tk.Button(
+    btn_frame,
+    text="Calculate Total",
+    font=("Arial", 12, "bold"),
+    bg="#3498db",
+    fg="white",
+    padx=10,
+    pady=8,
+    command=calculate_total
+)
+total_btn.grid(row=0, column=0, padx=10)
+
+order_btn = tk.Button(
+    btn_frame,
+    text="Place Order",
+    font=("Arial", 12, "bold"),
+    bg="#2ecc71",
+    fg="white",
+    padx=10,
+    pady=8,
+    command=place_order
+)
+order_btn.grid(row=0, column=1, padx=10)
+
+# ----------------------------
+# Run App
+# ----------------------------
+root.mainloop()
