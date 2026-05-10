@@ -1,0 +1,297 @@
+import tkinter as tk
+from tkinter import messagebox
+from tkinter import ttk
+
+# -----------------------------
+# Main Window
+# -----------------------------
+root = tk.Tk()
+root.title("Movie Ticket Booking System")
+root.geometry("900x650")
+root.configure(bg="#1e1e2f")
+root.resizable(False, False)
+
+# -----------------------------
+# Variables
+# -----------------------------
+selected_movie = tk.StringVar()
+selected_time = tk.StringVar()
+selected_seats = []
+seat_buttons = {}
+price_per_ticket = 200
+
+movies = [
+    "Avengers: Endgame",
+    "Interstellar",
+    "Joker",
+    "Inception",
+    "Bahubali"
+]
+
+show_times = [
+    "10:00 AM",
+    "1:00 PM",
+    "4:00 PM",
+    "7:00 PM",
+    "10:00 PM"
+]
+
+# -----------------------------
+# Header
+# -----------------------------
+header = tk.Label(
+    root,
+    text="🎬 Movie Ticket Booking",
+    font=("Helvetica", 24, "bold"),
+    bg="#1e1e2f",
+    fg="white"
+)
+header.pack(pady=20)
+
+# -----------------------------
+# Main Frame
+# -----------------------------
+main_frame = tk.Frame(root, bg="#2b2b40", bd=2, relief=tk.RIDGE)
+main_frame.pack(padx=20, pady=10, fill="both", expand=True)
+
+# -----------------------------
+# Left Frame - Booking Details
+# -----------------------------
+left_frame = tk.Frame(main_frame, bg="#2b2b40")
+left_frame.pack(side="left", padx=20, pady=20, fill="y")
+
+# Movie Selection
+movie_label = tk.Label(
+    left_frame,
+    text="Select Movie",
+    font=("Arial", 14, "bold"),
+    bg="#2b2b40",
+    fg="white"
+)
+movie_label.pack(anchor="w", pady=10)
+
+movie_dropdown = ttk.Combobox(
+    left_frame,
+    textvariable=selected_movie,
+    values=movies,
+    state="readonly",
+    width=25,
+    font=("Arial", 12)
+)
+movie_dropdown.pack(pady=5)
+movie_dropdown.current(0)
+
+# Time Selection
+show_label = tk.Label(
+    left_frame,
+    text="Select Show Time",
+    font=("Arial", 14, "bold"),
+    bg="#2b2b40",
+    fg="white"
+)
+show_label.pack(anchor="w", pady=15)
+
+show_dropdown = ttk.Combobox(
+    left_frame,
+    textvariable=selected_time,
+    values=show_times,
+    state="readonly",
+    width=25,
+    font=("Arial", 12)
+)
+show_dropdown.pack(pady=5)
+show_dropdown.current(0)
+
+# Ticket Info
+price_label = tk.Label(
+    left_frame,
+    text=f"Ticket Price: ₹{price_per_ticket}",
+    font=("Arial", 13, "bold"),
+    bg="#2b2b40",
+    fg="#00ffcc"
+)
+price_label.pack(anchor="w", pady=20)
+
+selected_label = tk.Label(
+    left_frame,
+    text="Selected Seats: None",
+    font=("Arial", 12),
+    bg="#2b2b40",
+    fg="white",
+    wraplength=250,
+    justify="left"
+)
+selected_label.pack(anchor="w", pady=10)
+
+amount_label = tk.Label(
+    left_frame,
+    text="Total Amount: ₹0",
+    font=("Arial", 14, "bold"),
+    bg="#2b2b40",
+    fg="#ffcc00"
+)
+amount_label.pack(anchor="w", pady=10)
+
+# -----------------------------
+# Right Frame - Seat Layout
+# -----------------------------
+right_frame = tk.Frame(main_frame, bg="#2b2b40")
+right_frame.pack(side="right", padx=30, pady=20)
+
+screen_label = tk.Label(
+    right_frame,
+    text="SCREEN",
+    bg="#cccccc",
+    fg="black",
+    font=("Arial", 12, "bold"),
+    width=35,
+    pady=5
+)
+screen_label.grid(row=0, column=0, columnspan=8, pady=20)
+
+# -----------------------------
+# Seat Selection Logic
+# -----------------------------
+def toggle_seat(seat_no):
+    button = seat_buttons[seat_no]
+
+    if seat_no in selected_seats:
+        selected_seats.remove(seat_no)
+        button.config(bg="#3cb371")
+    else:
+        selected_seats.append(seat_no)
+        button.config(bg="#ff6347")
+
+    update_booking_details()
+
+
+def update_booking_details():
+    if selected_seats:
+        seats = ", ".join(selected_seats)
+        selected_label.config(text=f"Selected Seats: {seats}")
+    else:
+        selected_label.config(text="Selected Seats: None")
+
+    total = len(selected_seats) * price_per_ticket
+    amount_label.config(text=f"Total Amount: ₹{total}")
+
+
+# -----------------------------
+# Generate Seats
+# -----------------------------
+rows = ["A", "B", "C", "D", "E"]
+cols = range(1, 9)
+
+for r, row in enumerate(rows):
+    for c, col in enumerate(cols):
+        seat_no = f"{row}{col}"
+
+        btn = tk.Button(
+            right_frame,
+            text=seat_no,
+            width=6,
+            height=2,
+            bg="#3cb371",
+            fg="white",
+            activebackground="#ff6347",
+            font=("Arial", 10, "bold"),
+            relief=tk.FLAT,
+            command=lambda s=seat_no: toggle_seat(s)
+        )
+
+        btn.grid(row=r + 1, column=c, padx=6, pady=6)
+        seat_buttons[seat_no] = btn
+
+# -----------------------------
+# Booking Function
+# -----------------------------
+def confirm_booking():
+    if not selected_seats:
+        messagebox.showwarning(
+            "No Seats Selected",
+            "Please select at least one seat."
+        )
+        return
+
+    movie = selected_movie.get()
+    time = selected_time.get()
+    seats = ", ".join(selected_seats)
+    total = len(selected_seats) * price_per_ticket
+
+    confirmation = (
+        f"Movie: {movie}\n"
+        f"Show Time: {time}\n"
+        f"Seats: {seats}\n"
+        f"Total Amount: ₹{total}\n\n"
+        f"Booking Confirmed!"
+    )
+
+    messagebox.showinfo("Booking Successful", confirmation)
+
+    # Mark seats as booked
+    for seat in selected_seats:
+        seat_buttons[seat].config(bg="gray", state=tk.DISABLED)
+
+    selected_seats.clear()
+    update_booking_details()
+
+
+# -----------------------------
+# Reset Function
+# -----------------------------
+def reset_selection():
+    for seat in selected_seats:
+        seat_buttons[seat].config(bg="#3cb371")
+
+    selected_seats.clear()
+    update_booking_details()
+
+
+# -----------------------------
+# Buttons
+# -----------------------------
+button_frame = tk.Frame(left_frame, bg="#2b2b40")
+button_frame.pack(pady=30)
+
+book_btn = tk.Button(
+    button_frame,
+    text="Book Tickets",
+    font=("Arial", 13, "bold"),
+    bg="#00b894",
+    fg="white",
+    padx=15,
+    pady=10,
+    relief=tk.FLAT,
+    command=confirm_booking
+)
+book_btn.grid(row=0, column=0, padx=10)
+
+reset_btn = tk.Button(
+    button_frame,
+    text="Reset",
+    font=("Arial", 13, "bold"),
+    bg="#d63031",
+    fg="white",
+    padx=15,
+    pady=10,
+    relief=tk.FLAT,
+    command=reset_selection
+)
+reset_btn.grid(row=0, column=1, padx=10)
+
+# -----------------------------
+# Footer
+# -----------------------------
+footer = tk.Label(
+    root,
+    text="Python Tkinter Movie Booking App",
+    font=("Arial", 10),
+    bg="#1e1e2f",
+    fg="#aaaaaa"
+)
+footer.pack(pady=10)
+
+# -----------------------------
+# Run Application
+# -----------------------------
+root.mainloop()
