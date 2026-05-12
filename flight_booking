@@ -1,0 +1,156 @@
+import javax.swing.*;
+import javax.swing.border.EmptyBorder;
+import java.awt.*;
+import java.awt.event.ActionEvent;
+import java.awt.event.ActionListener;
+
+public class FlightBookingApp extends JFrame {
+
+    private JTextField nameField;
+    private JTextField fromField;
+    private JTextField toField;
+    private JComboBox<String> classBox;
+    private JSpinner ticketSpinner;
+    private JTextArea outputArea;
+
+    public FlightBookingApp() {
+        setTitle("Flight Booking System");
+        setSize(500, 550);
+        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        setLocationRelativeTo(null);
+
+        JPanel panel = new JPanel();
+        panel.setLayout(new GridLayout(8, 2, 10, 10));
+        panel.setBorder(new EmptyBorder(20, 20, 20, 20));
+
+        JLabel title = new JLabel("Flight Ticket Booking");
+        title.setFont(new Font("Arial", Font.BOLD, 24));
+        title.setHorizontalAlignment(SwingConstants.CENTER);
+
+        add(title, BorderLayout.NORTH);
+
+        // Name
+        panel.add(new JLabel("Passenger Name:"));
+        nameField = new JTextField();
+        panel.add(nameField);
+
+        // From
+        panel.add(new JLabel("From:"));
+        fromField = new JTextField();
+        panel.add(fromField);
+
+        // To
+        panel.add(new JLabel("To:"));
+        toField = new JTextField();
+        panel.add(toField);
+
+        // Flight Class
+        panel.add(new JLabel("Class:"));
+        String[] classes = {"Economy", "Business", "First Class"};
+        classBox = new JComboBox<>(classes);
+        panel.add(classBox);
+
+        // Tickets
+        panel.add(new JLabel("Number of Tickets:"));
+        ticketSpinner = new JSpinner(new SpinnerNumberModel(1, 1, 10, 1));
+        panel.add(ticketSpinner);
+
+        // Buttons
+        JButton bookButton = new JButton("Book Ticket");
+        JButton clearButton = new JButton("Clear");
+
+        panel.add(bookButton);
+        panel.add(clearButton);
+
+        add(panel, BorderLayout.CENTER);
+
+        // Output Area
+        outputArea = new JTextArea();
+        outputArea.setEditable(false);
+        outputArea.setFont(new Font("Monospaced", Font.PLAIN, 14));
+
+        JScrollPane scrollPane = new JScrollPane(outputArea);
+        scrollPane.setBorder(BorderFactory.createTitledBorder("Booking Details"));
+
+        add(scrollPane, BorderLayout.SOUTH);
+
+        // Book Button Action
+        bookButton.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                bookTicket();
+            }
+        });
+
+        // Clear Button Action
+        clearButton.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                clearFields();
+            }
+        });
+
+        setVisible(true);
+    }
+
+    private void bookTicket() {
+        String name = nameField.getText();
+        String from = fromField.getText();
+        String to = toField.getText();
+        String flightClass = (String) classBox.getSelectedItem();
+        int tickets = (Integer) ticketSpinner.getValue();
+
+        if (name.isEmpty() || from.isEmpty() || to.isEmpty()) {
+            JOptionPane.showMessageDialog(this,
+                    "Please fill all fields!",
+                    "Error",
+                    JOptionPane.ERROR_MESSAGE);
+            return;
+        }
+
+        int pricePerTicket = 0;
+
+        switch (flightClass) {
+            case "Economy":
+                pricePerTicket = 5000;
+                break;
+            case "Business":
+                pricePerTicket = 10000;
+                break;
+            case "First Class":
+                pricePerTicket = 15000;
+                break;
+        }
+
+        int total = pricePerTicket * tickets;
+
+        outputArea.setText(
+                "========= FLIGHT BOOKING =========\n" +
+                "Passenger Name : " + name + "\n" +
+                "From           : " + from + "\n" +
+                "To             : " + to + "\n" +
+                "Class          : " + flightClass + "\n" +
+                "Tickets        : " + tickets + "\n" +
+                "Price/Ticket   : ₹" + pricePerTicket + "\n" +
+                "----------------------------------\n" +
+                "Total Amount   : ₹" + total + "\n" +
+                "=================================="
+        );
+
+        JOptionPane.showMessageDialog(this,
+                "Flight Booked Successfully!");
+    }
+
+    private void clearFields() {
+        nameField.setText("");
+        fromField.setText("");
+        toField.setText("");
+        classBox.setSelectedIndex(0);
+        ticketSpinner.setValue(1);
+        outputArea.setText("");
+    }
+
+    public static void main(String[] args) {
+        SwingUtilities.invokeLater(() -> new FlightBookingApp());
+    }
+}
